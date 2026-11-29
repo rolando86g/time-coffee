@@ -30,15 +30,24 @@ export default function BaristaPage() {
         cache: 'no-store',
         signal,
       });
-      if (!respuesta.ok) throw new Error('No se pudo cargar la cola.');
+      if (!respuesta.ok) {
+        const resultado: { error?: string } = await respuesta.json();
+        throw new Error(resultado.error ?? 'No se pudo cargar la cola.');
+      }
       const resultado: { turnos: Turno[]; servicio: EstadoServicio } =
         await respuesta.json();
       setTurnos(resultado.turnos);
       setServicio(resultado.servicio);
       setConectada(true);
+      setError(null);
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
       setConectada(false);
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo cargar la cola. Comprueba la conexión e inténtalo nuevamente.',
+      );
     }
   }, []);
 
@@ -72,7 +81,7 @@ export default function BaristaPage() {
       const respuesta = await fetch('/api/cola', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ numero: siguiente.numero }),
+        body: JSON.stringify({ id: siguiente.id }),
         cache: 'no-store',
       });
       if (!respuesta.ok) {
@@ -81,7 +90,7 @@ export default function BaristaPage() {
       }
 
       setTurnos((actuales) =>
-        actuales.filter((turno) => turno.numero !== siguiente.numero),
+        actuales.filter((turno) => turno.id !== siguiente.id),
       );
     } catch (error) {
       setError(

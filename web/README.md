@@ -31,15 +31,15 @@ The web app uses Supabase Auth for email/password registration and login. Supaba
 5. To promote an account, update its role from the Supabase SQL Editor: `update public.profiles set role = 'admin' where id = 'AUTH-USER-UUID';`. Admins can update order states; customers can read only their own turns.
 6. Customers can opt into browser notifications from the app. In-app status updates use Realtime while the page is open; notifications after the browser is closed require a separate push-notification service.
 
-## Temporary two-tablet name queue
+## In-memory two-tablet name queue
 
 The no-login kiosk is available at `/turnos` and the barista display at `/barista`. The customer gets 10 seconds to read the assigned number before the kiosk returns to the name-entry screen. The barista can mark a turn as attended to advance the queue; its number is not reused during the day.
 
-Orders can be accepted at any time. The queue resets automatically when the date changes in `America/Argentina/Buenos_Aires`; the barista can also clear it manually and reset numbering to #1.
+Turnos are kept in the Node.js server process memory and shared by clients reaching that process. The queue is FIFO: the barista always serves the oldest pending turn first. Pending turns are not automatically cleared when the date changes; they are removed from the queue only when attended or when the barista manually clears it. Numbering continues for the lifetime of the server process.
 
 The server-side environment flag `CAFE_TURNOS_HABILITADOS` controls order intake. Set it to `false` in `web/.env.local` to pause new turns, or `true` to allow them at any time. If omitted, it defaults to `true`. Restart the dev server after changing the value. The existing queue remains visible to the barista while intake is paused.
 
-The queue is held only in the Node.js server process memory: it is shared by clients reaching that same process, but it is cleared when the process restarts and is not suitable for serverless or multi-instance hosting. There is no login on these kiosk pages, so use them only on a trusted local network and do not expose them directly to the public internet.
+The queue is lost when the server process restarts and is not suitable for serverless or multi-instance hosting. There is no login on these kiosk pages, so use them only on a trusted local network and do not expose them directly to the public internet.
 
 For two tablets on the same Wi-Fi, start the app so other devices can reach it:
 

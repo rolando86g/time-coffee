@@ -15,7 +15,6 @@ export type EstadoServicio = {
 type ColaEnMemoria = {
   siguienteNumero: number;
   turnos: TurnoEnMemoria[];
-  fechaServicio: string;
 };
 
 export const ZONA_HORARIA_CAFETERIA = 'America/Argentina/Buenos_Aires';
@@ -81,17 +80,24 @@ export const colaEnMemoria =
   (globalConCola.timeCoffeeCola = {
     siguienteNumero: 1,
     turnos: [],
-    fechaServicio: partesLocales(new Date()).fecha,
   });
 
-export function prepararDiaDeServicio(ahora = new Date()) {
-  const servicio = estadoServicio(ahora);
-  if (colaEnMemoria.fechaServicio !== servicio.fecha) {
-    colaEnMemoria.turnos = [];
-    colaEnMemoria.siguienteNumero = 1;
-    colaEnMemoria.fechaServicio = servicio.fecha;
-  }
-  return servicio;
+export function agregarTurno(nombre: string) {
+  const turno: TurnoEnMemoria = {
+    id: colaEnMemoria.siguienteNumero,
+    numero: colaEnMemoria.siguienteNumero,
+    nombre,
+    creadoEn: new Date().toISOString(),
+  };
+  colaEnMemoria.siguienteNumero += 1;
+  colaEnMemoria.turnos.push(turno);
+  return turno;
+}
+
+export function atenderSiguienteTurno(id: number) {
+  const siguiente = colaEnMemoria.turnos[0];
+  if (!siguiente || siguiente.id !== id) return null;
+  return colaEnMemoria.turnos.shift() ?? null;
 }
 
 export function limpiarColaEnMemoria() {
