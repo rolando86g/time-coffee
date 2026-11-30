@@ -163,6 +163,21 @@ export default function BaristaPage() {
           <p>Llámale por su nombre cuando llegue su turno.</p>
         </div>
 
+        <section
+          className="barista-queue"
+          role="status"
+          aria-live="polite"
+          aria-label={`Turnos en espera: ${turnos.length}`}
+        >
+          <div className="barista-queue-heading">
+            <h2>En espera</h2>
+            <span>
+              <strong className="barista-queue-number">{turnos.length}</strong>
+              {turnos.length === 1 ? ' turno' : ' turnos'}
+            </span>
+          </div>
+        </section>
+
         {servicio && !servicio.abierto && (
           <section className="barista-closing-banner" role="status">
             <div>
@@ -235,9 +250,6 @@ export default function BaristaPage() {
         </button>
       </section>
 
-      <footer className="barista-footer">
-        Turnos en espera: <strong>{turnos.length}</strong>
-      </footer>
     </main>
   );
 }
